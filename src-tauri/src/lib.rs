@@ -119,19 +119,47 @@ fn save_library(app: AppHandle, data: LibraryData) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn open_pdf_in_okular(path: String) -> Result<(), String> {
+fn open_pdf(path: String) -> Result<(), String> {
     let pdf_path = PathBuf::from(path);
 
     if !pdf_path.exists() {
         return Err(format!("PDF not found: {}", pdf_path.display()));
     }
 
+    if !pdf_path.is_file() {
+        return Err(format!("PDF is not a file: {}", pdf_path.display()));
+    }
+
+    let pdf_path = pdf_path
+        .canonicalize()
+        .map_err(|err| format!("Could not resolve PDF path: {err}"))?;
+
+    #[cfg(target_os = "macos")]
+    {
+        let output = Command::new("/usr/bin/open")
+            .arg(&pdf_path)
+            .output()
+            .map_err(|err| format!("Could not open PDF: {err}"))?;
+        if !output.status.success() {
+            return Err(format!(
+                "Could not open PDF: {}",
+                String::from_utf8_lossy(&output.stderr).trim()
+            ));
+        }
+    }
+
+    #[cfg(target_os = "linux")]
     Command::new("okular")
         .arg(&pdf_path)
         .spawn()
         .map_err(|err| {
             format!("Could not open Okular. Install it with `sudo dnf install okular`: {err}")
         })?;
+    #[cfg(target_os = "windows")]
+    Command::new("explorer")
+        .arg(&pdf_path)
+        .spawn()
+        .map_err(|err| format!("Could not open PDF: {err}"))?;
 
     Ok(())
 }
@@ -144,7 +172,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             load_library,
             save_library,
-            open_pdf_in_okular
+            open_pdf
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

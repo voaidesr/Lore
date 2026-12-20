@@ -2,58 +2,35 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  fedora-rpm:
-    name: Build Fedora RPM
-    runs-on: ubuntu-latest
-    container: fedora:latest
-
+  packages:
+    uses: ./.github/workflows/build.yml
+  publish:
+    needs: packages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
-      - name: Install Fedora dependencies
-        run: |
-          dnf -y update
-          dnf -y install \
-            curl \
-            desktop-file-utils \
-            file \
-            gcc \
-            gcc-c++ \
-            git \
-            gtk3-devel \
-            libappindicator-gtk3-devel \
-            libxdo-devel \
-            librsvg2-devel \
-            make \
-            nodejs \
-            npm \
-            openssl-devel \
-            pkgconf-pkg-config \
-            rpm-build \
-            rust \
-            cargo \
-            webkit2gtk4.1-devel \
-            wget
-
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Build release package
-        run: npm run release:build
-
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: lore-fedora-rpm
-          path: release/*
-
-      - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+          path: release
+          merge-multiple: true
+      - name: Generate checksums
+        run: |
+          cd release
+          sha256sum * > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: softprops/action-gh-release@v2
         with:
           files: release/*
           generate_release_notes: true
+          fail_on_unmatched_files: true
