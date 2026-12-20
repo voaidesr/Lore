@@ -1,5 +1,5 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { open } from "@tauri-apps/plugin-dialog";
+import { pickPdf } from "./BookSources";
 import { type FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChartNoAxesColumn, Check, History, Library, Plus, X } from "lucide-react";
 import "./App.css";
@@ -191,10 +191,7 @@ function App() {
         return;
       }
 
-      const selected = await open({
-        multiple: false,
-        filters: [{ name: "PDF", extensions: ["pdf"] }],
-      });
+      const selected = await pickPdf();
 
       if (typeof selected === "string") {
         updateForm("pdfPath", selected);
@@ -661,6 +658,10 @@ function App() {
               formError={formError}
               onCancelEdit={cancelEdit}
               onChoosePdf={choosePdfPath}
+              onImport={(book) => {
+                setForm((current) => ({ ...current, ...book }));
+                setFormError("");
+              }}
               onSubmit={handleBookSubmit}
               onUpdate={updateForm}
             />

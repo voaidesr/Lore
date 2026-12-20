@@ -4,6 +4,7 @@ Lore is a private desktop app for tracking reading progress, goals, consistency,
 
 ## Features
 
+- Add books manually, from a local PDF, or through Open Library. Review and edit the details before saving.
 - A cover grid and list view with search, sorting, category filters, a reading list, and an archive.
 - Per-book targets: pages per day, pages every N days, pages per week, or finish-by date.
 - Reading-list workflow: save books for later, then start them by choosing a target and moving them into currently reading.
@@ -15,7 +16,7 @@ Lore is a private desktop app for tracking reading progress, goals, consistency,
 - Optional PDF path per book, with an `open PDF` action using Okular on Fedora and the default PDF viewer on macOS.
 - An offline dark theme with local typefaces and artwork.
 
-Lore stores data locally in the Tauri app data directory. No account or network service is required.
+Lore stores data locally in the Tauri app data directory. Manual entry and PDF import work offline. PDF import keeps the file path and uses the first page as the cover. Online searches send your query to Open Library. Online covers load from its cover service.
 
 ## Install From A Release
 
