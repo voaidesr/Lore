@@ -3,7 +3,13 @@ import { useState } from "react";
 import type { Book } from "./types";
 import "./BookCover.css";
 
-export function BookCover({ book, standalone = false }: { book: Book; standalone?: boolean }) {
+export function BookCover({
+  book,
+  standalone = false,
+}: {
+  book: Pick<Book, "title" | "author" | "coverImage">;
+  standalone?: boolean;
+}) {
   const src = resolveCoverSource(book.coverImage);
   const [failed, setFailed] = useState<string>();
   // Keep the jacket consistent across shelves and reading sessions.

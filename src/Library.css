@@ -140,6 +140,16 @@
   height: 100%;
   background: var(--accent);
 }
+.library-books.grid .library-book-info {
+  flex-grow: 1;
+}
+.library-books.grid .library-book-author {
+  margin-bottom: auto;
+}
+.library-books.grid .library-book-info:not(:has(.library-progress)) {
+  /* Reserve the bar and its top margin for reading-list books. */
+  padding-bottom: 12px;
+}
 .library-books.grid .library-list-details,
 .library-books.grid .library-book-target {
   display: none;

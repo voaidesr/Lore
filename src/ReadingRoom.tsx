@@ -50,13 +50,6 @@ export function HomePage({
     return (
       <section className="opening painting">
         <div className="wrap">
-          <time>
-            {new Date().toLocaleDateString(undefined, {
-              weekday: "long",
-              month: "long",
-              day: "numeric",
-            })}
-          </time>
           <h1>Your reading room</h1>
           <p>Keep your place, set a reading goal, or save a book for later.</p>
           <button className="btn primary" onClick={onAdd}>
