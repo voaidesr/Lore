@@ -1,0 +1,213 @@
+.insights {
+  padding: var(--section) 0;
+}
+.insights-header,
+.target-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.insights-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--line);
+}
+.insights-metric dt,
+.insights-hint,
+.insights-readout,
+.target-summary {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.insights-metric dd {
+  margin: 8px 0 0;
+  font: 400 30px/1.2 var(--serif);
+  overflow-wrap: anywhere;
+}
+.insights-section {
+  padding: 36px 0;
+  border-bottom: 1px solid var(--line);
+}
+.insights-section .section-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.insights-period {
+  display: flex;
+  gap: 4px;
+}
+.insights-period button {
+  color: var(--secondary);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  text-transform: capitalize;
+}
+.insights-period button:hover {
+  color: var(--text);
+  background: var(--on-hover);
+}
+.insights-period button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--raised);
+}
+.insights-readout {
+  margin-top: 16px;
+  min-height: 20px;
+}
+.insights-readout strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.insights-chart {
+  display: flex;
+  height: 220px;
+  gap: 16px;
+  margin: 24px 0;
+}
+.insights-chart-scale,
+.insights-gridlines {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.insights-chart-scale {
+  color: var(--muted);
+  font-size: 12px;
+  margin-block: -8px;
+  text-align: right;
+}
+.insights-plot {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.insights-gridlines,
+.insights-bars {
+  position: absolute;
+  inset: 0;
+}
+.insights-gridlines {
+  pointer-events: none;
+}
+.insights-gridlines i {
+  border-top: 1px solid var(--line);
+}
+.insights-bars {
+  display: flex;
+}
+.insights-bar-column {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  cursor: pointer;
+}
+.insights-bar {
+  width: 72%;
+  max-width: 48px;
+  border-radius: 3px 3px 0 0;
+  background: #5d8885;
+  transition: background-color 0.16s var(--ease);
+}
+.insights-bar-column.selected {
+  background: var(--on-hover);
+}
+.insights-bar-column.selected .insights-bar {
+  background: var(--accent);
+}
+.insights-axis {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.activity {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.4fr);
+  gap: 24px;
+}
+.insights-calendar,
+.insights-goals {
+  display: grid;
+  align-items: center;
+  align-self: start;
+  gap: 4px;
+  width: 100%;
+  max-width: 480px;
+  justify-self: end;
+  color: var(--muted);
+  font-size: 12px;
+}
+.insights-day {
+  border-radius: 3px;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.insights-day.selected {
+  outline: 1px solid var(--text);
+  outline-offset: 1px;
+}
+.insights-hint {
+  margin-top: 12px;
+}
+.no-entries {
+  padding-block: 32px;
+  color: var(--secondary);
+}
+.book-insights {
+  padding-top: 0;
+}
+.target-summary {
+  padding-top: 24px;
+  flex-wrap: wrap;
+  justify-content: start;
+}
+.target-summary progress {
+  width: min(200px, 100%);
+  height: 4px;
+  appearance: none;
+  border: none;
+  background: var(--raised);
+}
+.target-summary progress::-webkit-progress-bar {
+  background: var(--raised);
+}
+.target-summary progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.target-summary progress::-moz-progress-bar {
+  background: var(--accent);
+}
+@media (max-width: 680px) {
+  .insights-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .insights-section {
+    padding-block: 28px;
+  }
+  .insights-chart {
+    height: 180px;
+    gap: 8px;
+  }
+  .activity {
+    grid-template-columns: 1fr;
+  }
+  .insights-calendar,
+  .insights-goals {
+    justify-self: start;
+    gap: 3px;
+  }
+  .insights-header {
+    flex-wrap: wrap;
+  }
+  .insights-metric dd {
+    font-size: 26px;
+  }
+}
