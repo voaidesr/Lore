@@ -12,7 +12,7 @@ Lore is a private desktop app for tracking reading progress, goals, consistency,
 - Home opens on the latest active book, with direct progress logging, reading goals, and recent activity.
 - Insights shows pages read by day, week, or month and a 90-day reading calendar. Explore values with the arrow keys.
 - Per-book analytics: pages today, pages left, goal meet rate, best day, activity chart, and forecast.
-- Discreet reading log history with deletion for mistaken entries.
+- Delete a single reading log to correct a mistake. To remove a book and its history, choose **Edit book** and then **Delete book**. The original PDF stays on disk.
 - Optional PDF path per book, with an `open PDF` action using Okular on Fedora and the default PDF viewer on macOS.
 - An offline dark theme with local typefaces and artwork.
 

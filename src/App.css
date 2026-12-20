@@ -125,8 +125,7 @@ select {
 .text-link,
 .navigation button,
 .wordmark,
-.status,
-.footer span {
+.status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -237,20 +236,6 @@ select {
 .add:hover {
   background: var(--raised);
 }
-.footer {
-  margin-top: auto;
-  display: flex;
-  gap: 16px;
-  justify-content: space-between;
-  padding-block: 20px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-}
-.footer .lucide {
-  width: 16px;
-  height: 16px;
-}
 .page {
   min-height: calc(100dvh - var(--header));
   display: flex;
@@ -336,9 +321,6 @@ select {
   }
   h1 {
     font-size: 36px;
-  }
-  .footer {
-    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

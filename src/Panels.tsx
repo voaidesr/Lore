@@ -1,3 +1,5 @@
+import { isTauri } from "@tauri-apps/api/core";
+import { confirm } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useMemo, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { BookPanel } from "./BookSources";
@@ -146,9 +148,17 @@ function TargetFields({
     </>
   );
 }
+
+async function confirmDeletion(message: string) {
+  return isTauri()
+    ? confirm(message, { kind: "warning", okLabel: "Delete", cancelLabel: "Cancel" })
+    : window.confirm(message);
+}
+
 export function BookForm({
   categories,
-  editingBookId,
+  editingBook,
+  onDeleteBook,
   form,
   formError,
   onCancelEdit,
@@ -158,7 +168,8 @@ export function BookForm({
   onUpdate,
 }: {
   categories: string[];
-  editingBookId: string | null;
+  editingBook: Book | undefined;
+  onDeleteBook: (bookId: string) => void;
   form: BookFormState;
   formError: string;
   onCancelEdit: () => void;
@@ -168,7 +179,7 @@ export function BookForm({
   onUpdate: (field: keyof BookFormState, value: string) => void;
 }) {
   return (
-    <BookPanel onImport={editingBookId ? undefined : onImport}>
+    <BookPanel onImport={editingBook ? undefined : onImport}>
       <form className="panel-form" onSubmit={onSubmit}>
         <div className="book-authorship">
           {form.coverImage && (
@@ -222,7 +233,7 @@ export function BookForm({
             <TargetFields form={form} onUpdate={onUpdate} />
           </div>
         )}
-        <details className="panel-details" open={Boolean(editingBookId)}>
+        <details className="panel-details" open={Boolean(editingBook)}>
           <summary>Category, cover and PDF</summary>
           <div className="panel-form">
             <label className="panel-field">
@@ -267,16 +278,31 @@ export function BookForm({
         )}
         <div className="panel-actions">
           <button className="btn primary" type="submit">
-            {editingBookId
+            {editingBook
               ? "Save book"
               : form.shelf === "readingList"
                 ? "Add to reading list"
                 : "Add book"}
           </button>
-          {editingBookId && (
-            <button className="btn quiet" type="button" onClick={onCancelEdit}>
-              Cancel
-            </button>
+          {editingBook && (
+            <>
+              <button className="btn quiet" type="button" onClick={onCancelEdit}>
+                Cancel
+              </button>
+              <button
+                className="btn quiet delete-book"
+                type="button"
+                onClick={async () => {
+                  const message = `Delete “${editingBook.title}” and its reading history?`;
+                  const note = editingBook.pdfPath ? " The PDF will stay on disk." : "";
+                  if (await confirmDeletion(`${message}\n\nThis cannot be undone.${note}`)) {
+                    onDeleteBook(editingBook.id);
+                  }
+                }}
+              >
+                Delete book
+              </button>
+            </>
           )}
         </div>
       </form>
@@ -461,11 +487,12 @@ export function LogHistory({
                     type="button"
                     className="btn quiet"
                     aria-label={`Delete log for ${book?.title ?? "deleted book"}`}
-                    onClick={() => {
+                    onClick={async () => {
                       const label = book
                         ? `${book.title}: ${session.pagesRead} pages`
                         : `${session.pagesRead} pages`;
-                      if (window.confirm(`Delete this log?\n\n${label}`)) onDeleteLog(session.id);
+                      if (await confirmDeletion(`Delete this log?\n\n${label}`))
+                        onDeleteLog(session.id);
                     }}
                   >
                     Delete

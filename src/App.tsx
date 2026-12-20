@@ -1,7 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { pickPdf } from "./BookSources";
 import { type FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, ChartNoAxesColumn, Check, History, Library, Plus, X } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, History, Library, Plus, X } from "lucide-react";
 import "./App.css";
 import lily from "./assets/lily.svg";
 import { addDays, clampPage, isoNow, targetWindow, todayKey } from "./lib/reading";
@@ -63,7 +63,7 @@ function App() {
   const [library, setLibrary] = useState<LibraryData>(emptyLibrary);
   const [isLoaded, setIsLoaded] = useState(false);
   const [canPersist, setCanPersist] = useState(false);
-  const [saveState, setSaveState] = useState("Loading library");
+  const [storageError, setStorageError] = useState("");
   const [page, setPage] = useState<Page>("home");
   const [form, setForm] = useState<BookFormState>(defaultBookForm);
   const [formError, setFormError] = useState("");
@@ -99,11 +99,10 @@ function App() {
         });
         setCanPersist(true);
         setIsLoaded(true);
-        setSaveState("Library loaded");
       })
       .catch((error: unknown) => {
         setCanPersist(false);
-        setSaveState(error instanceof Error ? error.message : String(error));
+        setStorageError(error instanceof Error ? error.message : String(error));
         setIsLoaded(true);
       });
 
@@ -118,11 +117,10 @@ function App() {
     }
 
     const timeout = window.setTimeout(() => {
-      setSaveState("Saving");
       saveLibrary(library)
-        .then(() => setSaveState("Saved locally"))
+        .then(() => setStorageError(""))
         .catch((error: unknown) =>
-          setSaveState(error instanceof Error ? error.message : String(error)),
+          setStorageError(error instanceof Error ? error.message : String(error)),
         );
     }, 160);
 
@@ -401,6 +399,17 @@ function App() {
     setFormError("");
   }
 
+  function deleteBook(bookId: string) {
+    setLibrary((current) => ({
+      books: current.books.filter((book) => book.id !== bookId),
+      sessions: current.sessions.filter((session) => session.bookId !== bookId),
+    }));
+    cancelEdit();
+    setDetailId("");
+    setPage(origin);
+    setMilestone("Book deleted");
+  }
+
   function logProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -577,7 +586,7 @@ function App() {
       <main ref={main} tabIndex={-1}>
         {!isLoaded || !canPersist ? (
           <div className="wrap load-state" role="status">
-            {saveState}
+            {storageError || "Loading library"}
           </div>
         ) : (
           <div className="page" key={page}>
@@ -626,22 +635,14 @@ function App() {
                 onStart={beginStartReading}
               />
             )}
-            {!empty && (
-              <footer className="wrap footer">
-                <span>
-                  {saveState === "Saved locally" && <Check />} {saveState}
-                </span>
-                <time>{new Date().toLocaleDateString(undefined, { dateStyle: "long" })}</time>
-              </footer>
-            )}
           </div>
         )}
-        {canPersist && !["Saving", "Saved locally", "Library loaded"].includes(saveState) && (
+        {canPersist && storageError && (
           <p role="alert" className="notice failure">
-            Could not save your library. {saveState}
+            Could not save your library. {storageError}
           </p>
         )}
-        {milestone && (
+        {milestone && !storageError && (
           <div className="notice" role="status">
             {milestone}
             <button className="icon-btn" aria-label="Dismiss" onClick={() => setMilestone("")}>
@@ -653,7 +654,8 @@ function App() {
           <SidePanel onClose={cancelEdit}>
             <BookForm
               categories={categories}
-              editingBookId={editingBookId}
+              editingBook={library.books.find((book) => book.id === editingBookId)}
+              onDeleteBook={deleteBook}
               form={form}
               formError={formError}
               onCancelEdit={cancelEdit}

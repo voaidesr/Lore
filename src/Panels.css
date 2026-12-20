@@ -61,6 +61,10 @@
   gap: 8px;
   align-items: center;
 }
+.panel-actions .delete-book {
+  margin-left: auto;
+  color: var(--error);
+}
 .panel-subtitle {
   color: var(--secondary);
   font-size: 14px;
