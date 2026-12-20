@@ -1,0 +1,70 @@
+name: Build packages
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  fedora:
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    steps:
+      - name: Install dependencies
+        run: dnf install -y nodejs npm rust cargo gcc gcc-c++ make git curl wget file desktop-file-utils rpm-build gtk3-devel libappindicator-gtk3-devel libxdo-devel librsvg2-devel openssl-devel pkgconf-pkg-config webkit2gtk4.1-devel
+      - uses: actions/checkout@v4
+      - name: Build RPM
+        run: npm run release:build -- --target x86_64-unknown-linux-gnu
+      - name: Validate RPM
+        run: |
+          set -eu
+          rpm -qip release/*.rpm
+          test "$(rpm -qp --qf '%{ARCH}' release/*.rpm)" = x86_64
+          rpm -qlp release/*.rpm | grep '/bin/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora-rpm
+          path: release/*.rpm
+          if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build macOS package
+        run: npm run release:build -- --target ${{ matrix.target }}
+      - name: Validate macOS package
+        run: |
+          set -eu
+          hdiutil verify release/*.dmg
+          app_dir=$(mktemp -d)
+          tar -xzf release/*.app.tar.gz -C "$app_dir"
+          binary="$app_dir/Lore.app/Contents/MacOS/lore"
+          test -x "$binary"
+          test "$(lipo "$binary" -archs)" = "${{ matrix.arch }}"
+          codesign --verify --deep --strict "$app_dir/Lore.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.target }}
+          path: |
+            release/*.dmg
+            release/*.app.tar.gz
+          if-no-files-found: error

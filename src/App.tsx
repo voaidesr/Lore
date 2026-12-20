@@ -235,18 +235,18 @@ function App() {
     }
   }
 
-  async function openPdfInOkular(book: Book) {
+  async function openPdf(book: Book) {
     if (!book.pdfPath) {
       return;
     }
 
     if (!isTauri()) {
-      setMilestone("Opening PDFs in Okular is available in the desktop app.");
+      setMilestone("Opening PDFs is available in the desktop app.");
       return;
     }
 
     try {
-      await invoke("open_pdf_in_okular", { path: book.pdfPath });
+      await invoke("open_pdf", { path: book.pdfPath });
       setMilestone(`Opened PDF for ${book.title}`);
     } catch (error) {
       setMilestone(error instanceof Error ? error.message : String(error));
@@ -595,7 +595,7 @@ function App() {
             sessions={library.sessions}
             onBack={() => setPage("library")}
             onEdit={beginEdit}
-            onOpenPdf={openPdfInOkular}
+            onOpenPdf={openPdf}
             onStartReading={beginStartReading}
           />
         ) : null}
@@ -1024,7 +1024,7 @@ function BookDetailPage({
                     onClick={() => onOpenPdf(book)}
                     type="button"
                   >
-                    open in Okular
+                    open PDF
                   </button>
                 ) : null}
               </div>
@@ -1161,7 +1161,7 @@ function ReadingListBookDetail({
                   onClick={() => onOpenPdf(book)}
                   type="button"
                 >
-                  open in Okular
+                  open PDF
                 </button>
               ) : null}
             </div>
