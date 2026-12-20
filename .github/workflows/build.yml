@@ -55,12 +55,12 @@ jobs:
         run: |
           set -eu
           hdiutil verify release/*.dmg
-          mkdir /tmp/lore-app
-          tar -xzf release/*.app.tar.gz -C /tmp/lore-app
-          binary=$(find /tmp/lore-app -path '*/Contents/MacOS/*' -type f | head -n 1)
-          test -n "$binary"
-          lipo -verify_arch ${{ matrix.arch }} "$binary"
-          codesign --verify --deep --strict /tmp/lore-app/Lore.app
+          app_dir=$(mktemp -d)
+          tar -xzf release/*.app.tar.gz -C "$app_dir"
+          binary="$app_dir/Lore.app/Contents/MacOS/lore"
+          test -x "$binary"
+          test "$(lipo "$binary" -archs)" = "${{ matrix.arch }}"
+          codesign --verify --deep --strict "$app_dir/Lore.app"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.target }}
