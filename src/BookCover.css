@@ -1,0 +1,114 @@
+.book-cover {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2/3;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 3px 5px 5px 3px;
+  background: var(--surface);
+  box-shadow:
+    0 12px 20px -8px #03070e80,
+    0 3px 6px #03070e42;
+}
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #080d1450, #ffffff1a 2%, #0002 4%, transparent 7%);
+  box-shadow: inset 0 0 0 1px #fff2;
+}
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jacket {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7cqw;
+  align-items: center;
+  padding: 16cqw 8cqw 8cqw;
+  text-align: center;
+  font: 400 16cqw/1.04 var(--serif);
+  color: #f9f2df;
+  background: #213c45;
+  overflow-wrap: anywhere;
+}
+.jacket::before {
+  content: "";
+  position: absolute;
+  inset: 52% 0 0;
+  background: url(./assets/water-lilies.webp) 20% 45% / 260% auto;
+  mask-image: linear-gradient(transparent, black 45%);
+}
+.jacket span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  position: relative;
+}
+.jacket span:last-child {
+  font-size: 7.6cqw;
+  line-height: 1.2;
+  -webkit-line-clamp: 2;
+}
+.jacket span:first-child {
+  text-wrap: balance;
+}
+.edition-1 {
+  background: #d6bb93;
+  color: #38251e;
+}
+.edition-1::before {
+  background-position: 92% 95%;
+  filter: sepia(0.55);
+}
+.edition-2 {
+  background: #33324a;
+}
+.edition-2::before {
+  background-position: 58% 10%;
+}
+.edition-3 {
+  background: #813d42;
+}
+.edition-3::before {
+  background-position: 100% 100%;
+  filter: sepia(0.4);
+}
+.edition-4 {
+  background: #c9d6c6;
+  color: #122528;
+}
+.edition-4::before {
+  background-image: url(./assets/pond.webp);
+  background-position: 65% 90%;
+}
+.edition-5 {
+  background: #213251;
+}
+.edition-5::before {
+  background-image: url(./assets/pond.webp);
+  background-position: 10% 84%;
+}
+.design-1 {
+  justify-content: flex-end;
+  padding-block: 8cqw 16cqw;
+}
+.design-1::before {
+  inset: 0 0 48%;
+  mask-image: linear-gradient(black 55%, transparent);
+}
+.design-2 {
+  justify-content: space-between;
+  padding-block: 14cqw 12cqw;
+}
+.design-2::before {
+  inset: 47% 0 24%;
+  mask-image: none;
+}

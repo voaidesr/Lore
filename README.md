@@ -1,19 +1,19 @@
 # Lore
 
-Lore is a minimalist dark academia desktop app for tracking reading progress, goals, consistency, and finished books. It is built with Tauri, React, Vite, Tailwind CSS, and local JSON storage.
+Lore is a private desktop app for tracking reading progress, goals, consistency, and finished books. It is built with Tauri, React, Vite, Tailwind CSS, and local JSON storage.
 
 ## Features
 
-- Library shelves with square book cards, cover support, categories, filters, reading list, and archive view.
+- A cover grid and list view with search, sorting, category filters, a reading list, and an archive.
 - Per-book targets: pages per day, pages every N days, pages per week, or finish-by date.
 - Reading-list workflow: save books for later, then start them by choosing a target and moving them into currently reading.
 - Fast progress logging that records sessions and recalculates the current page.
-- Dashboard for pages read, streaks, pending tasks, recent books, and reading evolution.
-- GitHub-style heatmaps and target grids for consistency and goal completion.
+- Home opens on the latest active book, with direct progress logging, reading goals, and recent activity.
+- Insights shows pages read by day, week, or month and a 90-day reading calendar. Explore values with the arrow keys.
 - Per-book analytics: pages today, pages left, goal meet rate, best day, activity chart, and forecast.
 - Discreet reading log history with deletion for mistaken entries.
 - Optional PDF path per book, with an `open PDF` action using Okular on Fedora and the default PDF viewer on macOS.
-- Strict dark mode with a minimalist glassy dark academia aesthetic.
+- An offline dark theme with local typefaces and artwork.
 
 Lore stores data locally in the Tauri app data directory. No account or network service is required.
 
@@ -144,6 +144,12 @@ Lore stores its library in `~/Library/Application Support/com.voaidesr.lore/libr
 - `src-tauri/`: Rust/Tauri desktop shell and native commands.
 - `.github/workflows/`: CI and tagged release automation.
 - `scripts/`: local release and versioning scripts.
+
+## Artwork and typography
+
+Lore uses details of Claude Monet’s [Water Lilies, 1906](https://www.artic.edu/artworks/16568/water-lilies) from the Art Institute of Chicago, Mr. and Mrs. Martin A. Ryerson Collection ([public-domain scan](https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg)). Jackets for books without cover images also use [Water Lilies (Agapanthus)](https://www.clevelandart.org/art/1960.81), c. 1915–26, Cleveland Museum of Art, John L. Severance Fund and an anonymous gift, 1960.81, Open Access.
+
+Newsreader and Inter are bundled as variable WOFF2 fonts under the SIL Open Font License. See the [Newsreader](public/licenses/newsreader-LICENSE.txt) and [Inter](public/licenses/inter-LICENSE.txt) licenses.
 
 ## License
 

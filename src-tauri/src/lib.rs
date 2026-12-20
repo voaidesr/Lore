@@ -45,10 +45,20 @@ enum BookShelf {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 enum ReadingTarget {
-    PagesPerDay { pages: u32 },
-    PagesEveryDays { pages: u32, days: u32 },
-    PagesPerWeek { pages: u32 },
-    Deadline { finish_by: String },
+    PagesPerDay {
+        pages: u32,
+    },
+    PagesEveryDays {
+        pages: u32,
+        days: u32,
+    },
+    PagesPerWeek {
+        pages: u32,
+    },
+    Deadline {
+        #[serde(rename = "finishBy", alias = "finish_by")]
+        finish_by: String,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -176,4 +186,21 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ReadingTarget;
+    use serde_json::{from_value, json, to_value};
+
+    #[test]
+    fn deadline_round_trips_with_the_frontend_field_name() {
+        let target = json!({"kind": "deadline", "finishBy": "2027-01-15"});
+        let deadline: ReadingTarget = from_value(target.clone()).unwrap();
+        assert_eq!(to_value(deadline).unwrap(), target);
+
+        let legacy = json!({"kind": "deadline", "finish_by": "2027-01-15"});
+        let saved: ReadingTarget = from_value(legacy).unwrap();
+        assert_eq!(to_value(saved).unwrap(), target);
+    }
 }
